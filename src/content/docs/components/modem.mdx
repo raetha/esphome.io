@@ -131,6 +131,30 @@ on_...:
 > While the modem is disabled the device has no network. Set the `reboot_timeout` of components such as
 > [MQTT](/components/mqtt/) and the [API](/components/api/) to `0s` if the device should stay up meanwhile.
 
+### `modem.power_off` Action
+
+Disconnects the modem like `modem.disable`, then switches it off with the power-down command of its model. Use it before
+[Deep Sleep](/components/deep_sleep/) or before cutting the modem's supply. The modem stays off until its power key is
+pressed, see [Powering the Modem](#powering-the-modem).
+
+The action does not wait. The `modem.enabled` condition turns false once the command has been sent and the modem has
+answered, which takes a few seconds:
+
+```yaml
+on_...:
+  then:
+    - modem.power_off:
+    - wait_until:
+        condition:
+          not:
+            modem.enabled:
+        timeout: 30s
+    - deep_sleep.enter:
+```
+
+A modem that does not answer is left as it is, and the log says so. The `GENERIC` model sends `AT+QPOWD=1`, which
+Quectel modems use; for another one, use `modem.disable` and `modem.send_at` with its own command.
+
 ### `modem.send_at` Action
 
 Sends an AT command to the modem and logs the answer. The command is sent from the modem's own task between its
@@ -185,6 +209,8 @@ From [lambdas](/automations/templates/#config-lambda), you can call these method
 - `is_connected()`: Returns `true` while the modem has an IP address.
 - `is_enabled()`: Returns `true` while the modem is enabled.
 - `enable()` and `disable()`: The same as the actions above.
+- `power_off()`: The same as the action above. It is only available when the configuration also uses the
+  `modem.power_off` action.
 - `send_at(cmd)`: Queues an AT command for the modem, which sends it and logs the answer. Returns `false` when the
   previous command is not sent yet or the command is longer than 127 characters. A second argument sets the
   timeout in milliseconds. It is only available when the configuration also uses the `modem.send_at` action.
