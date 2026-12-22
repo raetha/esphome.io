@@ -611,8 +611,8 @@ reboot the device or wait for another disconnection event.
 - After 3 checks, stops checking (device has converged to best available AP)
 - A non-roaming disconnect (e.g., AP goes down) resets the counter for a
   fresh start
-- Clears all BSSID priority penalties after successful connection (forgives
-  past failures)
+- Clears all BSSID priority penalties after successful connection, or when Wi-Fi
+  is disabled (forgives past failures)
 
 ### Configuration
 
@@ -708,6 +708,7 @@ wifi:
 - **priority** (*Optional*, int): The priority of this network (range: -128 to 127). The network with
   the highest priority is chosen. After each connection failure, the priority is decreased by one.
   If all tracked BSSIDs have identical priorities, they are automatically reset to 0 to start fresh.
+  A successful connection and the `wifi.disable` action reset them too.
   Defaults to `0`.
 
 ## Connecting to a Hidden Network
