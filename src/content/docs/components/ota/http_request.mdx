@@ -100,6 +100,27 @@ on_...:
 > **If, for any reason, the MD5sum provided does not match the MD5sum computed as the firmware is installed, the
 > device will continue to use the original firmware and the new firmware is discarded.**
 
+## Compressed Firmware
+
+The file at `url` may be compressed with gzip, which makes the download about 30% smaller. The device detects it
+from the file itself, so nothing needs to be configured and the file may have any name.
+
+The ESP32 inflates the file while it downloads, with a window of 4 KB. A file made by the `gzip` command does not
+work there, since it needs a window of 32 KB; make it with Python instead:
+
+```bash
+python3 -c "import zlib; c = zlib.compressobj(9, wbits=16 + 12); open('firmware.ota.bin.gz', 'wb').write(c.compress(open('firmware.ota.bin', 'rb').read()) + c.flush())"
+```
+
+- `md5` and `md5_url` are for the compressed file, not for the firmware inside it.
+- The ESP32 needs about 6 KB of free memory for this while it updates, and uses PSRAM when it has some.
+- The ESP8266 and the RP2040 store the compressed file and inflate it at the next boot. They accept a window of any
+  size.
+- The [Managed Updates](/components/update/http_request/) platform installs compressed files too: give the compressed
+  file's `path` and `md5` in the manifest.
+- Only a device that already runs ESPHome 2027.1.0 or newer can inflate a compressed file on the ESP32. Offer the
+  uncompressed file until all of your devices do.
+
 ## See Also
 
 - [Over-the-Air Updates](/components/ota/)
